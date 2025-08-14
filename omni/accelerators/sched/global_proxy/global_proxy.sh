@@ -307,6 +307,14 @@ function nginx_set_http_config() {
     nginx_set_http_config_with_sed $nginx_conf_file "$subrequest_output_buffer_size_line"
 }
 
+# function nginx_set_req_time_monitor() {
+#     local nginx_conf_file="$1"
+#     # 把 req_time_check 指令插到 completions location
+#     sed -i '/^        location ~ \^\/v1(\/chat)\?\/completions\$ {/a\
+#         req_time_check_interval 1000;\
+#         req_time_check_log_level warn;' "$nginx_conf_file"
+# }
+
 function nginx_set_listen_port() {
     local nginx_conf_file="$1"
     local listen_port="$2"
@@ -516,6 +524,9 @@ function nginx_set_load_modules() {
             "length_balance")
                 echo "load_module /usr/local/nginx/modules/ngx_http_upstream_length_balance_module.so;"
                 ;;
+            # "monitor")
+            #     echo "load_modul /usr/local/nginx/modules/ngx_http_monitor_module.so;"
+            #     ;;
             *)
                 ;;
         esac
@@ -563,6 +574,7 @@ function nginx_configuration() {
     nginx_set_upstream $nginx_conf_file $prefill_servers_list "prefill_servers" false "$prefill_lb_sdk"
     nginx_set_location_openai_compatible $nginx_conf_file
     nginx_set_load_modules $nginx_conf_file $prefill_lb_sdk $decode_lb_sdk
+    # nginx_set_req_time_monitor $nginx_conf_file
 }
 
 function rollback_nginx_config() {

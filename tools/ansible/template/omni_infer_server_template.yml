@@ -74,6 +74,7 @@
         -v $CODE_PATH:$CODE_PATH \
         -v {{ ranktable_save_path }}:{{ ranktable_save_path }} \
         -v /usr/share/zoneinfo/Asia/Shanghai:/etc/localtime \
+        -v ${CODE_PATH}/omniinfer/tools/scripts/npu_worker_process_monitor.py:${CODE_PATH}/omniinfer/tools/scripts/npu_worker_process_monitor.py:ro
 
     docker_exec_cmd: |
       docker exec \
@@ -172,7 +173,13 @@
 
     run_vllm_server_prefill_cmd: |
       #!/bin/bash
-
+      #!/bin/bash
+      # ======= 进程监控 =======
+      # setsid python3 ${CODE_PATH}/omniinfer/tools/scripts/npu_worker_process_monitor.py \
+      #     --pidfile /tmp/process/proc_trace.txt \
+      #     --interval 2 \
+      #     >>"${LOG_PATH}/npu_monitor.log" 2>&1 &
+      # ========================
       . ~/.bashrc
       export HCCL_CONNECT_TIMEOUT=1800
       export HCCL_EXEC_TIMEOUT=1800
@@ -239,7 +246,12 @@
     
     run_vllm_server_decode_cmd: |
       #!/bin/bash
-
+      # ======= 进程监控 =======
+      # setsid python3 ${CODE_PATH}/omniinfer/tools/scripts/npu_worker_process_monitor.py \
+      #     --pidfile /tmp/process/proc_trace.txt \
+      #     --interval 2 \
+      #     >>"${LOG_PATH}/npu_monitor.log" 2>&1 &
+      # ========================
       . ~/.bashrc
       HCCL_BUFFSIZE=1000
       export HCCL_CONNECT_TIMEOUT=1800
@@ -353,7 +365,9 @@
         --core-num 4 \
         --start-core-index 16 \
         --prefill-lb-sdk ${PREFILL_LB_SDK} \
-        --decode-lb-sdk ${DECODE_LB_SDK}
+        --decode-lb-sdk ${DECODE_LB_SDK} \
+        # --prefill-lb-sdk req_time_check_interval \
+        # --decode-lb-sdk req_time_check_interval
 
     kill_python_processes_cmd: |
       #!/bin/bash
