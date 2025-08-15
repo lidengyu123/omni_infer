@@ -74,7 +74,6 @@
         -v $CODE_PATH:$CODE_PATH \
         -v {{ ranktable_save_path }}:{{ ranktable_save_path }} \
         -v /usr/share/zoneinfo/Asia/Shanghai:/etc/localtime \
-        -v ${CODE_PATH}/omniinfer/tools/scripts/npu_worker_process_monitor.py:${CODE_PATH}/omniinfer/tools/scripts/npu_worker_process_monitor.py:ro
 
     docker_exec_cmd: |
       docker exec \
@@ -936,6 +935,22 @@
         path: /tmp/process/proc_trace.txt
         state: absent
       when: "'P' in group_names or 'D' in group_names"
+      tags:
+        - run_server
+
+    - name: Remove monitor.log if it exists (P & D nodes)
+      ansible.builtin.file:
+        path: ${LOG_PATH}/npu_monitor.log
+        state: absent
+      when: "'P' in group_names or 'D' in group_names"
+      tags:
+        - run_server
+
+    - name: Ensure monitor script is executable
+      file:
+        path: ${CODE_PATH}/omniinfer/tools/scripts/npu_worker_process_monitor.py
+        mode: '0755'
+      become: yes
       tags:
         - run_server
 

@@ -3,7 +3,10 @@
 npu_worker_process_monitor.py
 等待 /tmp/process/proc_trace.txt 第一次出现 Worker 后再开始死进程检测。
 """
-import argparse, logging, os, signal, sys, time
+import argparse
+import logging
+import signal, sys
+import argparse, logging, logging.handlers, os, time
 from pathlib import Path
 
 LOGGER = logging.getLogger("npu_monitor")
@@ -66,7 +69,6 @@ def monitor_loop(pidfile: Path, interval: int):
 
 def setup_logging(syslog=False):
     if syslog:
-        import logging.handlers
         handler = logging.handlers.SysLogHandler("/dev/log")
     else:
         handler = logging.StreamHandler()
